@@ -83,20 +83,22 @@ serve(async (req) => {
         const columns = sheetData.columns || [];
         const nameCol = findColumn(columns, ['Name', 'Nombre', 'name', 'nombre']);
         const emailCol = findColumn(columns, ['Email', 'E-mail', 'email', 'correo']);
-        const qrCol = findColumn(columns, ['QR Code', 'QRCode', 'qr_code', 'QR', 'Código QR']);
+        const documentCol = findColumn(columns, ['Carnet', 'DNI', 'Document', 'Documento', 'ID', 'document_number']);
         const checkedInCol = findColumn(columns, ['Checked In', 'CheckedIn', 'checked_in', 'Asistió']);
+        const checkedInAtCol = findColumn(columns, ['Checked In At', 'CheckedInAt', 'checked_in_at', 'Hora Checkin']);
 
         console.log('Found columns:');
         console.log('- Name:', nameCol?.title || 'NOT FOUND');
         console.log('- Email:', emailCol?.title || 'NOT FOUND');
-        console.log('- QR Code:', qrCol?.title || 'NOT FOUND');
+        console.log('- Document Number:', documentCol?.title || 'NOT FOUND (optional)');
         console.log('- Checked In:', checkedInCol?.title || 'NOT FOUND');
+        console.log('- Checked In At:', checkedInAtCol?.title || 'NOT FOUND (optional)');
 
-        if (!nameCol || !qrCol) {
+        if (!nameCol) {
           const availableCols = columns.map((c: any) => c.title).join(', ');
           throw new Error(
             `Required columns not found. Available columns: ${availableCols}. ` +
-            `Looking for: Name (or Nombre) and QR Code (or Código QR)`
+            `Looking for: Name (or Nombre)`
           );
         }
 
@@ -130,19 +132,31 @@ serve(async (req) => {
         const rows = sheetData.rows || [];
         console.log('Processing', rows.length, 'rows...');
 
+        // Función helper para generar código único
+        function generateUniqueCode(): string {
+          const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+          let result = 'QR-';
+          for (let i = 0; i < 12; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
+          return result;
+        }
+
         for (const row of rows) {
           try {
             const nameCell = row.cells?.find((c: any) => c.columnId === nameCol.id);
             const emailCell = row.cells?.find((c: any) => c.columnId === emailCol?.id);
-            const qrCell = row.cells?.find((c: any) => c.columnId === qrCol.id);
+            const documentCell = row.cells?.find((c: any) => c.columnId === documentCol?.id);
             const checkedInCell = row.cells?.find((c: any) => c.columnId === checkedInCol?.id);
+            const checkedInAtCell = row.cells?.find((c: any) => c.columnId === checkedInAtCol?.id);
 
             const name = nameCell?.value || nameCell?.displayValue;
             const email = emailCell?.value || emailCell?.displayValue;
-            let qrCode = qrCell?.value || qrCell?.displayValue;
+            const documentNumber = documentCell?.value || documentCell?.displayValue;
             const checkedIn = checkedInCell?.value === true || checkedInCell?.value === 'true';
+            const checkedInAt = checkedInAtCell?.value || checkedInAtCell?.displayValue;
 
-            console.log(`Row ${row.rowNumber}: name="${name}", qr="${qrCode}", email="${email}"`);
+            console.log(`Row ${row.rowNumber}: name="${name}", document="${documentNumber}", email="${email}", checked_in="${checkedIn}"`);
 
             // Skip si no tiene nombre
             if (!name) {
@@ -150,25 +164,74 @@ serve(async (req) => {
               continue;
             }
 
-            // Si no tiene QR, generar uno
-            if (!qrCode) {
-              qrCode = `QR-${Math.random().toString(36).substring(2, 15).toUpperCase()}`;
-              console.log(`Generated QR for ${name}: ${qrCode}`);
+            // Skip si no tiene document_number (es requerido para validación de duplicados)
+            if (!documentNumber) {
+              console.log(`Skipping row ${row.rowNumber}: no document number`);
+              errors.push(`Row ${row.rowNumber}: document number is required for duplicate prevention`);
+              continue;
             }
 
-            // Upsert en Supabase
+            // Verificar si el documento_number ya existe en otro invitado del evento
+            // (permite actualizar el mismo invitado si tiene el mismo smartsheet_row_id)
+            const { data: existingGuest, error: checkError } = await supabaseClient
+              .from('guests')
+              .select('id, qr_code, smartsheet_row_id, name')
+              .eq('event_id', eventIdToUse)
+              .eq('document_number', documentNumber?.toString() || '')
+              .maybeSingle();
+
+            if (checkError && checkError.code !== 'PGRST116') {
+              // PGRST116 es "no rows returned" - es normal
+              console.error(`Error checking document duplicate:`, checkError);
+              errors.push(`Row ${row.rowNumber} (${name}): Error checking document: ${checkError.message}`);
+              continue;
+            }
+
+            // Si existe un guest con este documento_number pero es DIFERENTE smartsheet_row_id, saltar
+            if (existingGuest && existingGuest.smartsheet_row_id !== row.id.toString()) {
+              console.log(`Skipping row ${row.rowNumber} (${name}): document "${documentNumber}" already exists for ${existingGuest.name}`);
+              errors.push(`Row ${row.rowNumber}: Document "${documentNumber}" already exists (belongs to "${existingGuest.name}")`);
+              continue;
+            }
+
+            // Generar código QR único
+            const qrCode = generateUniqueCode();
+            console.log(`Generated QR for ${name}: ${qrCode}`);
+
+            // Buscar por smartsheet_row_id para obtener QR existente
+            const { data: guestByRowId, error: rowIdError } = await supabaseClient
+              .from('guests')
+              .select('id, qr_code')
+              .eq('smartsheet_row_id', row.id.toString())
+              .maybeSingle();
+
+            let upsertPayload: any = {
+              event_id: eventIdToUse,
+              name,
+              email: email || null,
+              document_number: documentNumber?.toString() || null,
+              checked_in: checkedIn,
+              smartsheet_row_id: row.id.toString(),
+              synced_at: new Date().toISOString()
+            };
+
+            // Si ya existe este smartsheet_row_id, usar su QR code; si no, usar el nuevo generado
+            if (guestByRowId) {
+              upsertPayload.qr_code = guestByRowId.qr_code;
+              console.log(`Guest already exists, keeping QR: ${guestByRowId.qr_code}`);
+            } else {
+              upsertPayload.qr_code = qrCode;
+            }
+
+            // Si tiene timestamp de check-in, agregarlo
+            if (checkedInAt) {
+              upsertPayload.checked_in_at = checkedInAt;
+            }
+
             const { error: upsertError } = await supabaseClient
               .from('guests')
-              .upsert({
-                event_id: eventIdToUse,
-                name,
-                email: email || null,
-                qr_code: qrCode,
-                checked_in: checkedIn,
-                smartsheet_row_id: row.id.toString(),
-                synced_at: new Date().toISOString()
-              }, {
-                onConflict: 'qr_code'
+              .upsert(upsertPayload, {
+                onConflict: 'smartsheet_row_id'
               });
 
             if (upsertError) {
@@ -238,23 +301,40 @@ serve(async (req) => {
             sheetData.columns,
             ['Checked In', 'CheckedIn', 'checked_in', 'Asistió']
           );
+          const checkedInAtCol = findColumn(
+            sheetData.columns,
+            ['Checked In At', 'CheckedInAt', 'checked_in_at', 'Hora Checkin']
+          );
 
           if (!checkedInCol) {
             throw new Error('Checked In column not found in Smartsheet');
           }
 
           console.log('Checked In column ID:', checkedInCol.id);
+          console.log('Checked In At column ID:', checkedInAtCol?.id || 'NOT FOUND (optional)');
 
-          // Actualizar filas
-          const rowUpdates = guests.map(guest => ({
-            id: parseInt(guest.smartsheet_row_id),
-            cells: [
+          // Actualizar filas con Checked In = true y timestamp
+          const rowUpdates = guests.map(guest => {
+            const cells: any[] = [
               {
                 columnId: checkedInCol.id,
                 value: true
               }
-            ]
-          }));
+            ];
+
+            // Agregar timestamp de check-in si la columna existe
+            if (checkedInAtCol && guest.checked_in_at) {
+              cells.push({
+                columnId: checkedInAtCol.id,
+                value: guest.checked_in_at
+              });
+            }
+
+            return {
+              id: parseInt(guest.smartsheet_row_id),
+              cells
+            };
+          });
 
           const updateResponse = await fetch(
             `${SMARTSHEET_API_URL}/sheets/${sheetId}/rows`,

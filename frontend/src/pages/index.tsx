@@ -61,13 +61,13 @@ export default function Dashboard() {
 
       if (data.success) {
         setSyncMessage(
-          `✓ Sincronización exitosa: ${data.pulled} invitados importados, ${data.pushed} actualizados`
+          `✓ Sync successful: ${data.pulled} guests imported, ${data.pushed} updated`
         );
       } else {
         setSyncMessage(`✗ Error: ${data.errors.join(', ')}`);
       }
     } catch (err: any) {
-      setSyncMessage(`✗ Error de conexión: ${err.message}`);
+      setSyncMessage(`✗ Connection error: ${err.message}`);
     } finally {
       setSyncing(false);
     }
@@ -81,9 +81,9 @@ export default function Dashboard() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-4xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent mb-2">
-                Control de Accesos
+                Access Control
               </h1>
-              <p className="text-sm text-gray-400">Sistema de check-in en tiempo real</p>
+              <p className="text-sm text-gray-400">Real-time check-in system</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -93,7 +93,7 @@ export default function Dashboard() {
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                 </svg>
-                Escanear QR
+                Scan QR
               </Link>
               <button
                 onClick={handleSync}
@@ -103,7 +103,7 @@ export default function Dashboard() {
                 <svg className={`w-5 h-5 ${syncing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                {syncing ? 'Sincronizando...' : 'Sincronizar'}
+                {syncing ? 'Synchronizing...' : 'Synchronize'}
               </button>
             </div>
           </div>
@@ -115,7 +115,7 @@ export default function Dashboard() {
         {events.length > 0 && (
           <div className="mb-6 glass-effect rounded-xl p-4">
             <label className="block text-sm font-medium text-gray-300 mb-2">
-              Evento Seleccionado
+              Selected Event
             </label>
             <select
               value={selectedEvent}
@@ -166,7 +166,7 @@ export default function Dashboard() {
                 <div className="w-16 h-16 border-4 border-gray-700 border-t-blue-500 rounded-full animate-spin"></div>
                 <div className="absolute inset-0 w-16 h-16 border-4 border-transparent border-t-purple-500 rounded-full animate-spin" style={{ animationDuration: '1.5s' }}></div>
               </div>
-              <p className="text-gray-400 font-medium">Cargando invitados...</p>
+              <p className="text-gray-400 font-medium">Loading guests...</p>
             </div>
           </div>
         )}

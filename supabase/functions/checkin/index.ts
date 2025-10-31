@@ -10,6 +10,7 @@ const corsHeaders = {
 interface CheckInRequest {
   qr_code: string;
   event_id?: string;
+  document_number?: string; // Optional: for validation if provided
 }
 
 serve(async (req) => {
@@ -24,7 +25,7 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { qr_code, event_id }: CheckInRequest = await req.json();
+    const { qr_code, event_id, document_number }: CheckInRequest = await req.json();
 
     if (!qr_code) {
       return new Response(
@@ -34,17 +35,16 @@ serve(async (req) => {
     }
 
     // Buscar invitado por QR code
-    let query = supabaseClient
-      .from('guests')
-      .select('*')
-      .eq('qr_code', qr_code)
-      .single();
+      let query = supabaseClient
+        .from('guests')
+        .select('*')
+        .eq('qr_code', qr_code);
 
-    if (event_id) {
-      query = query.eq('event_id', event_id);
-    }
+      if (event_id) {
+        query = query.eq('event_id', event_id);
+      }
 
-    const { data: guest, error: findError } = await query;
+      const { data: guest, error: findError } = await query.single();
 
     if (findError || !guest) {
       return new Response(
@@ -54,6 +54,15 @@ serve(async (req) => {
         }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+
+    // Validación opcional de document_number
+    let documentValidationWarning: string | null = null;
+    if (document_number && guest.document_number) {
+      if (document_number.trim() !== guest.document_number.trim()) {
+        documentValidationWarning = `Warning: Document number mismatch. Scanned: "${document_number}", Expected: "${guest.document_number}"`;
+        console.warn(documentValidationWarning);
+      }
     }
 
     // Verificar si ya hizo check-in
@@ -101,12 +110,18 @@ serve(async (req) => {
       // No fallar el check-in si falla la sincronización
     }
 
+    const response: any = {
+      success: true,
+      guest: updatedGuest,
+      message: `Welcome ${updatedGuest.name}! Check-in successful`
+    };
+
+    if (documentValidationWarning) {
+      response.warning = documentValidationWarning;
+    }
+
     return new Response(
-      JSON.stringify({
-        success: true,
-        guest: updatedGuest,
-        message: `Welcome ${updatedGuest.name}! Check-in successful`
-      }),
+      JSON.stringify(response),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

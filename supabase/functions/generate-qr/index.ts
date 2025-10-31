@@ -12,6 +12,7 @@ interface GenerateQRRequest {
   guests: Array<{
     name: string;
     email?: string;
+    document_number: string;
   }>;
 }
 
@@ -71,6 +72,26 @@ serve(async (req) => {
     // Crear invitados con códigos QR únicos
     for (const guest of guests) {
       try {
+        // Validar que document_number está presente
+        if (!guest.document_number || guest.document_number.trim() === '') {
+          errors.push(`Error creating ${guest.name}: document_number is required`);
+          continue;
+        }
+
+        // Verificar si ya existe un invitado con el mismo document_number en este evento
+        const { data: existingGuest, error: checkError } = await supabaseClient
+          .from('guests')
+          .select('id, name')
+          .eq('event_id', event_id)
+          .eq('document_number', guest.document_number.trim())
+          .single();
+
+        if (checkError === null && existingGuest) {
+          // Ya existe un invitado con este documento
+          errors.push(`Error creating ${guest.name}: document number "${guest.document_number}" already exists (matches "${existingGuest.name}")`);
+          continue;
+        }
+
         const qrCode = generateUniqueCode();
 
         const { data: newGuest, error: insertError } = await supabaseClient
@@ -79,6 +100,7 @@ serve(async (req) => {
             event_id,
             name: guest.name,
             email: guest.email,
+            document_number: guest.document_number.trim(),
             qr_code: qrCode,
             checked_in: false
           })

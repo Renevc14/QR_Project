@@ -8,7 +8,7 @@ export default function StatsPanel({ stats }: StatsPanelProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
       <StatCard
-        title="Total de Invitados"
+        title="Total Guests"
         value={stats.total_guests}
         gradient="from-blue-500/20 to-blue-600/20"
         glowColor="glow-blue"
@@ -19,7 +19,7 @@ export default function StatsPanel({ stats }: StatsPanelProps) {
         }
       />
       <StatCard
-        title="Check-in Realizados"
+        title="Check-ins Completed"
         value={stats.checked_in}
         gradient="from-green-500/20 to-emerald-600/20"
         glowColor="glow-green"
@@ -30,7 +30,7 @@ export default function StatsPanel({ stats }: StatsPanelProps) {
         }
       />
       <StatCard
-        title="Pendientes"
+        title="Pending"
         value={stats.pending}
         gradient="from-amber-500/20 to-orange-600/20"
         glowColor="glow-blue"
@@ -41,7 +41,7 @@ export default function StatsPanel({ stats }: StatsPanelProps) {
         }
       />
       <StatCard
-        title="Asistencia"
+        title="Attendance"
         value={`${stats.percentage}%`}
         gradient="from-purple-500/20 to-violet-600/20"
         glowColor="glow-purple"

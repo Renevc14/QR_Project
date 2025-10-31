@@ -1,7 +1,29 @@
 {
   "permissions": {
     "allow": [
-      "Bash(winget:*)"
+      "Bash(winget:*)",
+      "Bash(python:*)",
+      "Bash(pip install:*)",
+      "Bash(timeout 5 python:*)",
+      "Bash(curl:*)",
+      "Bash(printf:*)",
+      "Bash(timeout 10 python:*)",
+      "Bash(__NEW_LINE__ echo \"==================================================================================\" echo \"PRUEBAS DEL SISTEMA - FastAPI Backend\" echo \"==================================================================================\" echo \"\" echo \"[TEST 1] Health Check\" echo \"--------\" curl -s http://localhost:8000/health)",
+      "Bash(cd:*)",
+      "Bash(bash test_integrated_system.sh:*)",
+      "Bash(find:*)",
+      "Bash(for id in 98aca0 035080 2f8d1c 8c6860)",
+      "Bash(done)",
+      "Bash(source:*)",
+      "Bash(netstat:*)",
+      "Bash(for pid in 15008 15540 21896 11964 20248 20804)",
+      "Bash(do taskkill /PID $pid /F)",
+      "Bash(echo:*)",
+      "Bash(echo \"PID $pid no encontrado\" done echo \"\" echo \"Esperando a que se libere el puerto...\" sleep 3 echo \"Verificando puerto 8000...\" netstat -ano)",
+      "Bash(taskkill:*)",
+      "Bash(taskkill /PID 20804 /F)",
+      "Bash(kill:*)",
+      "Bash(bash:*)"
     ],
     "deny": [],
     "ask": []

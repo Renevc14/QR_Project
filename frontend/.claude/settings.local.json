@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//f/LinkedIn/Pruebas tecnicas/Prodactive/QR_2/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

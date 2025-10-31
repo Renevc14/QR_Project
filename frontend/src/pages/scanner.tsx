@@ -52,7 +52,7 @@ export default function ScannerPage() {
     } catch (err: any) {
       setResult({
         success: false,
-        message: `Error de conexión: ${err.message}`,
+        message: `Connection error: ${err.message}`,
       });
       playErrorSound();
     } finally {
@@ -73,7 +73,7 @@ export default function ScannerPage() {
   const handleError = (error: string) => {
     setResult({
       success: false,
-      message: `Error de cámara: ${error}`,
+      message: `Camera error: ${error}`,
     });
   };
 
@@ -85,9 +85,9 @@ export default function ScannerPage() {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-4xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent mb-2">
-                Escaneo de QR
+                QR Scanning
               </h1>
-              <p className="text-sm text-gray-400">Registra el check-in de invitados en tiempo real</p>
+              <p className="text-sm text-gray-400">Register guest check-in in real-time</p>
             </div>
             <Link
               href="/"
@@ -96,7 +96,7 @@ export default function ScannerPage() {
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
-              Volver al Dashboard
+              Back to Dashboard
             </Link>
           </div>
         </div>
@@ -130,12 +130,12 @@ export default function ScannerPage() {
               </div>
               <div className="flex-1">
                 <h3 className={`text-2xl font-bold mb-2 ${result.success ? 'text-green-300' : 'text-red-300'}`}>
-                  {result.success ? '¡Check-in exitoso!' : 'Error'}
+                  {result.success ? 'Check-in Successful!' : 'Error'}
                 </h3>
                 <p className={`text-lg mb-2 ${result.success ? 'text-green-200' : 'text-red-200'}`}>{result.message}</p>
                 {result.guest && (
                   <div className="mt-3 pt-3 border-t border-green-500/20">
-                    <p className="font-semibold text-green-100">Invitado: {result.guest.name}</p>
+                    <p className="font-semibold text-green-100">Guest: {result.guest.name}</p>
                     {result.guest.email && <p className="text-sm text-green-200/80">Email: {result.guest.email}</p>}
                   </div>
                 )}
@@ -151,7 +151,7 @@ export default function ScannerPage() {
               <div className="relative">
                 <div className="w-6 h-6 border-2 border-gray-700 border-t-blue-500 rounded-full animate-spin"></div>
               </div>
-              <span className="text-blue-300 font-semibold">Procesando check-in...</span>
+              <span className="text-blue-300 font-semibold">Processing check-in...</span>
             </div>
           </div>
         )}
@@ -167,24 +167,24 @@ export default function ScannerPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h3 className="text-lg font-bold text-gray-200">Instrucciones</h3>
+            <h3 className="text-lg font-bold text-gray-200">Instructions</h3>
           </div>
           <ul className="space-y-3 text-gray-300">
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm font-bold">1</span>
-              <span>Presiona "Iniciar Escaneo" para activar la cámara</span>
+              <span>Press "Start Scanning" to activate the camera</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm font-bold">2</span>
-              <span>Coloca el código QR frente a la cámara</span>
+              <span>Place the QR code in front of the camera</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm font-bold">3</span>
-              <span>El sistema procesará automáticamente el check-in</span>
+              <span>The system will automatically process the check-in</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm font-bold">4</span>
-              <span>Verás una confirmación visual del resultado</span>
+              <span>You will see a visual confirmation of the result</span>
             </li>
           </ul>
         </div>

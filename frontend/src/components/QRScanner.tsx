@@ -75,7 +75,7 @@ export default function QRScanner({ onScan, onError }: QRScannerProps) {
   return (
     <div className="glass-effect rounded-2xl p-6">
       <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-        Escanear QR
+        Scan QR
       </h2>
 
       <div className="relative bg-black/60 rounded-xl overflow-hidden border border-gray-800/50" style={{ aspectRatio: '4/3' }}>
@@ -101,7 +101,7 @@ export default function QRScanner({ onScan, onError }: QRScannerProps) {
                   d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"
                 />
               </svg>
-              <p className="text-lg">Presiona Iniciar para escanear</p>
+              <p className="text-lg">Press Start to scan</p>
             </div>
           </div>
         )}
@@ -123,7 +123,7 @@ export default function QRScanner({ onScan, onError }: QRScannerProps) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            Iniciar Escaneo
+            Start Scanning
           </button>
         ) : (
           <button
@@ -134,7 +134,7 @@ export default function QRScanner({ onScan, onError }: QRScannerProps) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
             </svg>
-            Detener
+            Stop
           </button>
         )}
       </div>
@@ -142,7 +142,7 @@ export default function QRScanner({ onScan, onError }: QRScannerProps) {
       {lastScanned && (
         <div className="mt-4 p-3 glass-effect border border-green-500/30 rounded-xl">
           <p className="text-sm text-green-300">
-            Último escaneado: <span className="font-mono font-semibold text-green-200">{lastScanned}</span>
+            Last scanned: <span className="font-mono font-semibold text-green-200">{lastScanned}</span>
           </p>
         </div>
       )}
